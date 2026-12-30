@@ -1,6 +1,7 @@
 package com.medguardian.backend.config;
 
 import com.medguardian.backend.external.ExternalClientProperties;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -18,6 +19,7 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.time.Clock;
+import java.util.Arrays;
 import java.util.List;
 
 @Configuration
@@ -55,9 +57,16 @@ public class SecurityConfig {
 	}
 
 	@Bean
-	public CorsConfigurationSource corsConfigurationSource(CorsProperties corsProperties) {
+	public CorsConfigurationSource corsConfigurationSource(
+			@Value("${app.cors.allowed-origins}") String allowedOrigins
+	) {
+		List<String> origins = Arrays.stream(allowedOrigins.split(","))
+				.map(String::trim)
+				.filter(origin -> !origin.isEmpty() && !"*".equals(origin))
+				.toList();
+
 		CorsConfiguration configuration = new CorsConfiguration();
-		configuration.setAllowedOrigins(corsProperties.allowedOrigins());
+		configuration.setAllowedOrigins(origins);
 		configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
 		configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept", "Origin", "X-Requested-With"));
 		configuration.setExposedHeaders(List.of("Authorization"));

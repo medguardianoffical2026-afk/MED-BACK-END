@@ -9,11 +9,16 @@ public record CorsProperties(List<String> allowedOrigins) {
 
 	public CorsProperties {
 		if (allowedOrigins == null || allowedOrigins.isEmpty()) {
-			allowedOrigins = List.of("http://localhost:3000", "http://localhost:5173");
+			allowedOrigins = List.of(
+					"https://medguardianofficial.com",
+					"https://www.medguardianofficial.com",
+					"http://localhost:3000",
+					"http://localhost:5173"
+			);
 		} else {
 			allowedOrigins = allowedOrigins.stream()
 					.map(String::trim)
-					.filter(origin -> !origin.isEmpty())
+					.filter(origin -> !origin.isEmpty() && !"*".equals(origin))
 					.toList();
 		}
 	}
